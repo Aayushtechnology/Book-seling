@@ -6,7 +6,6 @@ const userSchema = new mongoose.Schema({
         type: String,
         require: [true, "username is required"]
     },
-
     userEmail: {
         type: String,
         require: [true, "userEmail is required"],
@@ -24,11 +23,10 @@ const userSchema = new mongoose.Schema({
         type: String,
         required: [true, "user Password is required"]
     },
-
     role: {
         type: String,
-        enum: ["customer", "admin"],
-        default: "customer"
+        enum: ["customer","admin"],
+        default: "admin"
     },
 
     otp: {

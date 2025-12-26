@@ -1,24 +1,49 @@
-const express = require("express");
+
 const jwt = require("jsonwebtoken")
-const User = require("../model/usermodel")
+const User = require("../model/usermodel");
+const { promisify } = require("util");
+// const jwt = require('jsonwebtoken');
+
+
 
 const isAuthention = async (req, res, next) => {
-   
-    console.log("isAuthention middleware called");
-    // yaha ma token verify garne code halne
-    // for now, ma assume garxu token valid xa vanera
 
-    const token = req.headers.autherization;
-    console.log("Token:", token);
+    console.log("isAuthention middleware called");
+
+
+    const token = await req.headers.authorization;
+
     if (!token) {
         return res.status(401).json({
             message: "Authention token is missing"
         })
     }
-// token verify garne
-     const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+    // token yao vane k agene 
+    // token verify garne
+    const decoded = await promisify(jwt.verify)(token, "hello@33rwcfd,.dhh");
 
-    const doesUserExist = await User.findOne({ _id: decode.id })
+    if (!decoded) {
+        return res.status(401).json({
+            message: "token is invalid"
+        })
+    }
+    else {
+        console.log("token is verified");
+    }
+
+    // check whether user exist or not
+    const doesUserExist = await User.findOne({ _id: decoded.id })
+    // console.log(doesUserExist);
+
+    if (!doesUserExist) {
+        return res.status(401).json({
+            massage: "user does not exist"
+        })
+    }
+
+
+    req.user = doesUserExist;
+
     next();
 }
 
